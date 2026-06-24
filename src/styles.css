@@ -8,6 +8,15 @@
 	white-space: nowrap;
 }
 
+/* Header shown above the input toolbar (fallback when the top title anchor
+   is missing). Keeps the context-window line aligned with the composer. */
+.cc-header--toolbar {
+	width: 100%;
+	margin-top: 0;
+	margin-bottom: 4px;
+	padding-left: 2px;
+}
+
 /* Usage row: session + weekly */
 .cc-usageRow {
 	position: relative;

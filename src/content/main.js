@@ -221,10 +221,15 @@
 	async function handleUrlChange() {
 		currentConversationId = getConversationId();
 
-		// Attach usage line and header independently - they have different anchor elements
-		// and CHAT_MENU_TRIGGER doesn't exist on home/new pages
+		// Attach usage line and header. Both can anchor off the model selector
+		// (the header falls back to the input toolbar when the top title anchor
+		// is missing), so drive both from that stable element. Also try the top
+		// title anchor for the header's preferred placement when it exists.
 		waitForElement(CC.DOM.MODEL_SELECTOR_DROPDOWN, 60000).then((el) => {
-			if (el) ui.attachUsageLine();
+			if (el) {
+				ui.attachUsageLine();
+				ui.attachHeader();
+			}
 		});
 		waitForElement(CC.DOM.CHAT_MENU_TRIGGER, 60000).then((el) => {
 			if (el) ui.attachHeader();
