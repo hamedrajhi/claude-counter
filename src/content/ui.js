@@ -207,7 +207,10 @@
 
 				if (headerMissing && !headerReattachPending) {
 					headerReattachPending = true;
-					CC.waitForElement(CC.DOM.CHAT_MENU_TRIGGER, 60000).then((el) => {
+					// Reattach as soon as the input toolbar exists. attachHeader()
+					// prefers the top title anchor and falls back to the toolbar,
+					// so waiting on the stable model selector covers both cases.
+					CC.waitForElement(CC.DOM.MODEL_SELECTOR_DROPDOWN, 60000).then((el) => {
 						headerReattachPending = false;
 						if (el) this.attachHeader();
 					});
@@ -310,22 +313,12 @@
 			this.refreshProgressChrome();
 		}
 
-		attachHeader() {
-			const chatMenu = document.querySelector(CC.DOM.CHAT_MENU_TRIGGER);
-			if (!chatMenu) return;
-			const anchor = chatMenu.closest(CC.DOM.CHAT_PROJECT_WRAPPER) || chatMenu.parentElement;
-			if (!anchor) return;
-			if (anchor.nextElementSibling !== this.headerContainer) {
-				anchor.after(this.headerContainer);
-			}
-			this._renderHeader();
-			this.refreshProgressChrome();
-		}
-
-		attachUsageLine() {
-			if (!this.usageLine) return;
+		// Locate the input toolbar row (the flex row holding the model selector
+		// and tool buttons above the composer). This anchor is far more stable
+		// across claude.ai UI changes than the top conversation-title element.
+		_findInputToolbarRow() {
 			const modelSelector = document.querySelector(CC.DOM.MODEL_SELECTOR_DROPDOWN);
-			if (!modelSelector) return;
+			if (!modelSelector) return null;
 			const gridContainer = modelSelector.closest('[data-testid="chat-input-grid-container"]');
 			const gridArea = modelSelector.closest('[data-testid="chat-input-grid-area"]');
 			const findToolbarRow = (el, stopAt) => {
@@ -344,10 +337,47 @@
 				return null;
 			};
 
-			const toolbarRow =
+			return (
 				(gridContainer ? findToolbarRow(modelSelector, gridArea || gridContainer) : null) ||
 				findToolbarRow(modelSelector) ||
-				modelSelector.parentElement?.parentElement?.parentElement;
+				modelSelector.parentElement?.parentElement?.parentElement ||
+				null
+			);
+		}
+
+		attachHeader() {
+			if (!this.headerContainer) return;
+
+			// Preferred placement: right after the conversation-title area at the top.
+			const chatMenu = document.querySelector(CC.DOM.CHAT_MENU_TRIGGER);
+			if (chatMenu) {
+				const anchor = chatMenu.closest(CC.DOM.CHAT_PROJECT_WRAPPER) || chatMenu.parentElement;
+				if (anchor) {
+					this.headerContainer.classList.remove('cc-header--toolbar');
+					if (anchor.nextElementSibling !== this.headerContainer) {
+						anchor.after(this.headerContainer);
+					}
+					this._renderHeader();
+					this.refreshProgressChrome();
+					return;
+				}
+			}
+
+			// Fallback: claude.ai changed/removed the top title anchor. Place the
+			// context-window line just above the input toolbar so it stays visible.
+			const toolbarRow = this._findInputToolbarRow();
+			if (!toolbarRow) return;
+			this.headerContainer.classList.add('cc-header--toolbar');
+			if (toolbarRow.previousElementSibling !== this.headerContainer) {
+				toolbarRow.before(this.headerContainer);
+			}
+			this._renderHeader();
+			this.refreshProgressChrome();
+		}
+
+		attachUsageLine() {
+			if (!this.usageLine) return;
+			const toolbarRow = this._findInputToolbarRow();
 			if (!toolbarRow) return;
 			if (toolbarRow.nextElementSibling !== this.usageLine) {
 				toolbarRow.after(this.usageLine);
