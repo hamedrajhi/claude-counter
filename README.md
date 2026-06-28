@@ -6,6 +6,7 @@ A minimal browser extension that shows token count, cache timer, and usage bars 
 
 ## Features
 
+- **Token counter popup** — Click the extension icon to open a popup where you can paste or type any text and instantly see its approximate token, character, and word counts, plus how much of the 200k context window it would use. Tokenizing runs in a background Web Worker, so even very large pastes stay smooth and never freeze the browser
 - **Token count** — Approximate token count for the current conversation, with a mini progress bar against the 200k context limit
 - **Cache timer** — Countdown showing how long the conversation remains cached (cheaper to continue)
 - **Usage bars** — Session (5-hour) and weekly (7-day) usage from Claude's native API, with progress bars and reset countdowns (more accurate than the rounded /usage page)

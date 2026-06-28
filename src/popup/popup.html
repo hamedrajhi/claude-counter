@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>Claude Counter</title>
+		<link rel="stylesheet" href="popup.css" />
+	</head>
+	<body>
+		<div class="cc-popup">
+			<header class="cc-popup__header">
+				<h1 class="cc-popup__title">Token Counter</h1>
+				<span class="cc-popup__subtitle">Paste text to estimate its Claude token count before sending.</span>
+			</header>
+
+			<div class="cc-stats">
+				<div class="cc-stat cc-stat--primary">
+					<span class="cc-stat__value" id="cc-tokens">0</span>
+					<span class="cc-stat__label">tokens</span>
+				</div>
+				<div class="cc-stat">
+					<span class="cc-stat__value" id="cc-chars">0</span>
+					<span class="cc-stat__label">characters</span>
+				</div>
+				<div class="cc-stat">
+					<span class="cc-stat__value" id="cc-words">0</span>
+					<span class="cc-stat__label">words</span>
+				</div>
+			</div>
+
+			<div class="cc-context">
+				<div class="cc-context__row">
+					<span id="cc-context-label">0% of 200K context window</span>
+					<span id="cc-status" class="cc-status"></span>
+				</div>
+				<div class="cc-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+					<div class="cc-progress__fill" id="cc-progress-fill"></div>
+				</div>
+			</div>
+
+			<textarea
+				id="cc-input"
+				class="cc-input"
+				placeholder="Paste or type your text here…"
+				spellcheck="false"
+				autocomplete="off"
+			></textarea>
+
+			<footer class="cc-popup__footer">
+				<button type="button" id="cc-clear" class="cc-btn">Clear</button>
+				<span class="cc-hint" id="cc-hint"></span>
+			</footer>
+		</div>
+
+		<script src="popup.js"></script>
+	</body>
+</html>
